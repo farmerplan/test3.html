@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noarchive, noimageindex" />
   <title>FarmerPlan — Crop Planning, Knowledge & Agri Shop</title>
-  <meta name="description" content="Calculate plant counts, succession planting, plot area (sq.m, rai, acre), expected yield, sow-plant-harvest dates, and ICS calendars." />
+  <meta name="description" content="Calculate plant counts, succession planting, plot area (sq.m, rai, acre), expected yield, sow-plant-harvest dates, ROI, weather links, and market charts." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23166534'/%3E%3Ccircle cx='32' cy='32' r='25' fill='none' stroke='%23bbf7d0' stroke-width='2'/%3E%3Ctext x='32' y='15' text-anchor='middle' fill='%23ffffff' font-size='8' font-weight='700'%3EN%3C/text%3E%3Ctext x='32' y='56' text-anchor='middle' fill='%23ffffff' font-size='8' font-weight='700'%3ES%3C/text%3E%3Ctext x='11' y='35' text-anchor='middle' fill='%23ffffff' font-size='8' font-weight='700'%3EW%3C/text%3E%3Ctext x='53' y='35' text-anchor='middle' fill='%23ffffff' font-size='8' font-weight='700'%3EE%3C/text%3E%3Ctext x='32' y='37' text-anchor='middle' fill='%23dcfce7' font-size='13' font-weight='800'%3E366%3C/text%3E%3C/svg%3E" />
   <style>
     body { top: 0 !important; }
@@ -58,6 +58,24 @@
     .fp-verdict-go { border-color: #16a34a; background: #f0fdf4; color: #14532d; }
     .fp-verdict-caution { border-color: #d97706; background: #fffbeb; color: #78350f; }
     .fp-verdict-stop { border-color: #dc2626; background: #fef2f2; color: #7f1d1d; }
+    .fp-link-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+    .fp-ext-link {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 11px 12px; border-radius: 10px; border: 1px solid #bbf7d0; background: #f0fdf4;
+      color: #14532d; text-decoration: none; font-weight: 700; font-size: 0.9rem;
+    }
+    .fp-ext-sub { font-size: 0.76rem; color: #475569; font-weight: 500; }
+    .fp-notice-box {
+      margin-top: 10px; padding: 9px 11px; border-radius: 8px; background: #fffbeb;
+      border: 1px solid #fde68a; color: #78350f; font-size: 0.8rem; line-height: 1.45;
+    }
+    .fp-chart-box {
+      margin-top: 10px; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc;
+    }
+    .fp-bar-row { margin-top: 8px; }
+    .fp-bar-track { height: 12px; border-radius: 999px; background: #e2e8f0; overflow: hidden; display: flex; }
+    .fp-bar-dom { background: #166534; height: 100%; }
+    .fp-bar-exp { background: #0d9488; height: 100%; }
 
     :root {
       --bg: #f4f7f2; --card: #ffffff; --primary: #166534; --primary-hover: #14532d;
@@ -172,7 +190,7 @@
         </svg>
         <div class="welcome-area">
           <h1 id="headerWelcome">ยินดีต้อนรับ</h1>
-          <div class="location-sub">🌱 FarmerPlan v1.4.2 • <span id="userGreetingName">ผู้ใช้งานทั่วไป</span></div>
+          <div class="location-sub">🌱 FarmerPlan v1.4.3 • <span id="userGreetingName">ผู้ใช้งานทั่วไป</span></div>
         </div>
       </div>
       <div class="header-actions">
@@ -218,10 +236,10 @@
       <div class="tools-grid">
         <div class="tool-item" onclick="switchTab('plots')"><div class="tool-icon">🌾</div><div class="tool-label" id="toolPlan"></div></div>
         <div class="tool-item" onclick="switchTab('measure')"><div class="tool-icon">📐</div><div class="tool-label" id="toolArea"></div></div>
-        <div class="tool-item" onclick="fpOpenSoilView('roi')"><span class="tool-badge" id="badgeNew"></span><div class="tool-icon">💰</div><div class="tool-label" id="toolRoi"></div></div>
+        <div class="tool-item" onclick="fpOpenSoilView('roi')"><div class="tool-icon">💰</div><div class="tool-label" id="toolRoi"></div></div>
+        <div class="tool-item" onclick="fpOpenSoilView('weather')"><span class="tool-badge" id="badgeNew1"></span><div class="tool-icon">⛅</div><div class="tool-label" id="toolWeather"></div></div>
+        <div class="tool-item" onclick="fpOpenSoilView('market')"><span class="tool-badge" id="badgeNew2"></span><div class="tool-icon">📊</div><div class="tool-label" id="toolMarket"></div></div>
         <div class="tool-item" onclick="switchTab('shop')"><div class="tool-icon">🛒</div><div class="tool-label" id="toolShop"></div></div>
-        <div class="tool-item" onclick="switchTab('knowledge')"><div class="tool-icon">📚</div><div class="tool-label" id="toolKnowledge"></div></div>
-        <div class="tool-item" onclick="switchTab('feedback')"><div class="tool-icon">💬</div><div class="tool-label" id="toolFeedback"></div></div>
       </div>
 
       <div class="section-head"><h3 id="featuredHeading"></h3><button type="button" class="link-more" id="viewAllBtn" onclick="switchTab('shop')"></button></div>
@@ -275,7 +293,7 @@
       </div>
     </div>
 
-    <!-- มุมเต็มจอ 3: ต้นทุน • กำไร-ขาดทุน • สรุปน่าลงทุน (ข้อ 6-8) -->
+    <!-- มุมเต็มจอ 3: ต้นทุน • กำไร-ขาดทุน • สรุปน่าลงทุน -->
     <div id="fp-view-roi" class="fp-modal-overlay" onclick="if(event.target===this)fpCloseSoilView('roi')">
       <div class="fp-modal-card">
         <div class="fp-modal-header">
@@ -283,24 +301,72 @@
           <button type="button" class="fp-modal-close" id="fp-close-roi" onclick="fpCloseSoilView('roi')">× ปิด</button>
         </div>
         <div class="form-2col">
-          <div><label for="fp-roi-rai" id="fp-lbl-roi-rai">พื้นที่แปลง (ไร่)</label><input type="number" id="fp-roi-rai" step="0.1" min="0.1" value="1" oninput="fpCalcROI()" /></div>
-          <div><label for="fp-roi-yield" id="fp-lbl-roi-yield">ผลผลิตคาดหวัง (กก.)</label><input type="number" id="fp-roi-yield" step="1" min="0" value="1500" oninput="fpCalcROI()" /></div>
+          <div><label for="fp-roi-rai">พื้นที่แปลง (ไร่)</label><input type="number" id="fp-roi-rai" step="0.1" min="0.1" value="1" oninput="fpCalcROI()" /></div>
+          <div><label for="fp-roi-yield">ผลผลิตคาดหวัง (กก.)</label><input type="number" id="fp-roi-yield" step="1" min="0" value="1500" oninput="fpCalcROI()" /></div>
         </div>
         <div class="form-2col">
-          <div><label for="fp-roi-price" id="fp-lbl-roi-price">ราคาขายคาดหวัง (บาท/กก.)</label><input type="number" id="fp-roi-price" step="0.5" min="0" value="15" oninput="fpCalcROI()" /></div>
-          <div><label for="fp-roi-seed" id="fp-lbl-roi-seed">เมล็ดพันธุ์/กล้า (บาท)</label><input type="number" id="fp-roi-seed" step="50" min="0" value="1500" oninput="fpCalcROI()" /></div>
+          <div><label for="fp-roi-price">ราคาขายคาดหวัง (บาท/กก.)</label><input type="number" id="fp-roi-price" step="0.5" min="0" value="15" oninput="fpCalcROI()" /></div>
+          <div><label for="fp-roi-seed">เมล็ดพันธุ์/กล้า (บาท)</label><input type="number" id="fp-roi-seed" step="50" min="0" value="1500" oninput="fpCalcROI()" /></div>
         </div>
         <div class="form-2col">
-          <div><label for="fp-roi-fert" id="fp-lbl-roi-fert">ปุ๋ย/ปรับดิน (บาท)</label><input type="number" id="fp-roi-fert" step="50" min="0" value="3500" oninput="fpCalcROI()" /></div>
-          <div><label for="fp-roi-chem" id="fp-lbl-roi-chem">อารักขาพืช/น้ำ (บาท)</label><input type="number" id="fp-roi-chem" step="50" min="0" value="1500" oninput="fpCalcROI()" /></div>
+          <div><label for="fp-roi-fert">ปุ๋ย/ปรับดิน (บาท)</label><input type="number" id="fp-roi-fert" step="50" min="0" value="3500" oninput="fpCalcROI()" /></div>
+          <div><label for="fp-roi-chem">อารักขาพืช/น้ำ (บาท)</label><input type="number" id="fp-roi-chem" step="50" min="0" value="1500" oninput="fpCalcROI()" /></div>
         </div>
         <div class="form-2col">
-          <div><label for="fp-roi-labor" id="fp-lbl-roi-labor">ค่าแรง/เตรียมแปลง (บาท)</label><input type="number" id="fp-roi-labor" step="50" min="0" value="4000" oninput="fpCalcROI()" /></div>
-          <div><label for="fp-roi-risk" id="fp-lbl-roi-risk">เผื่อราคาตก/เสียหาย (%)</label><input type="number" id="fp-roi-risk" step="5" min="0" max="80" value="15" oninput="fpCalcROI()" /></div>
+          <div><label for="fp-roi-labor">ค่าแรง/เตรียมแปลง (บาท)</label><input type="number" id="fp-roi-labor" step="50" min="0" value="4000" oninput="fpCalcROI()" /></div>
+          <div><label for="fp-roi-risk">เผื่อราคาตก/เสียหาย (%)</label><input type="number" id="fp-roi-risk" step="5" min="0" max="80" value="15" oninput="fpCalcROI()" /></div>
         </div>
         <button type="button" class="btn-secondary" style="margin-top:0;margin-bottom:8px;" id="fp-btn-sync-plan" onclick="fpSyncROIWithPlan()">↻ ดึงไร่ & ผลผลิตจากแผนล่าสุด</button>
         <button type="button" class="btn-primary" id="fp-btn-calc-roi" onclick="fpCalcROI()">คำนวณ & สรุปความน่าลงทุน</button>
         <div id="fp-roi-result"></div>
+      </div>
+    </div>
+
+    <!-- มุมเต็มจอ 4: ตรวจอากาศ (ปุ่มลิงก์แอปภายนอก) -->
+    <div id="fp-view-weather" class="fp-modal-overlay" onclick="if(event.target===this)fpCloseSoilView('weather')">
+      <div class="fp-modal-card">
+        <div class="fp-modal-header">
+          <h3 class="fp-modal-title" id="fp-title-weather">⛅ ตรวจอากาศ & แอปภายนอก</h3>
+          <button type="button" class="fp-modal-close" id="fp-close-weather" onclick="fpCloseSoilView('weather')">× ปิด</button>
+        </div>
+        <div class="fp-link-grid">
+          <a class="fp-ext-link" href="https://www.windy.com/" target="_blank" rel="noopener noreferrer">
+            <div>🌧️ Windy — เรดาร์ฝน & ทิศทางลม<div class="fp-ext-sub" id="fp-w-sub1">เหมาะดูรายชม. ก่อนพ่นปุ๋ย/พ่นยา</div></div>
+            <span>↗</span>
+          </a>
+          <a class="fp-ext-link" href="https://www.tmd.go.th/" target="_blank" rel="noopener noreferrer">
+            <div>🇹🇭 กรมอุตุนิยมวิทยา (TMD)<div class="fp-ext-sub" id="fp-w-sub2">พยากรณ์รายวัน รายสัปดาห์ & คำเตือนภัย</div></div>
+            <span>↗</span>
+          </a>
+          <a class="fp-ext-link" href="https://www.accuweather.com/" target="_blank" rel="noopener noreferrer">
+            <div>📅 AccuWeather — แนวโน้มระยะยาว<div class="fp-ext-sub" id="fp-w-sub3">เช็กภาพรวมรายเดือนก่อนวางแผน</div></div>
+            <span>↗</span>
+          </a>
+        </div>
+        <div class="fp-notice-box" id="fp-weather-note">
+          <strong>หมายเหตุรายเดือน/รายปี:</strong> การพยากรณ์รายเดือน–รายปีแบบแม่นยำรายแปลงไม่มีฟรีแบบรับประกัน แนะนำใช้คู่กับค่าเฉลี่ยย้อนหลังของพื้นที่และตรวจเรดาร์ซ้ำก่อนลงมือ
+        </div>
+      </div>
+    </div>
+
+    <!-- มุมเต็มจอ 5: กราฟราคา & ความต้องการในประเทศ/ส่งออก -->
+    <div id="fp-view-market" class="fp-modal-overlay" onclick="if(event.target===this)fpCloseSoilView('market')">
+      <div class="fp-modal-card">
+        <div class="fp-modal-header">
+          <h3 class="fp-modal-title" id="fp-title-market">📊 ราคา & ความต้องการ (ไทย + ส่งออก)</h3>
+          <button type="button" class="fp-modal-close" id="fp-close-market" onclick="fpCloseSoilView('market')">× ปิด</button>
+        </div>
+        <label for="fp-market-crop" id="fp-lbl-market-crop">เลือกพืชเพื่อดูกราฟแนวโน้ม:</label>
+        <select id="fp-market-crop" onchange="fpRenderMarketChart()">
+          <option value="cabbage" selected>กะหล่ำปลี (Cabbage)</option>
+          <option value="chili">พริกขี้หนู (Bird's Eye Chili)</option>
+          <option value="corn">ข้าวโพด (Corn)</option>
+        </select>
+        <div id="fp-market-content"></div>
+        <button type="button" class="btn-secondary" id="fp-btn-apply-price" onclick="fpApplyMarketPriceToROI()">ใช้ราคาเฉลี่ยนี้ไปคำนวณใน ROI</button>
+        <div class="fp-notice-box" id="fp-market-note">
+          <strong>หมายเหตุข้อมูล:</strong> กราฟนี้เป็นข้อมูลตัวอย่าง/แนวโน้มตั้งต้นสำหรับจำลองการวางแผน แนะนำอัปเดตตามราคาตลาดกลางจังหวัดหรือประกาศกระทรวงพาณิชย์ก่อนตัดสินใจจริง
+        </div>
       </div>
     </div>
 
@@ -474,7 +540,7 @@
         heroTop: "รับคำแนะนำสำหรับแปลงของคุณ ช่วยวางแผนวันเพาะ วันปลูก วันเก็บผลผลิต และประเมินความคุ้มค่า",
         heroHeadline: "วางแผนการทำเกษตรสำหรับแปลงของคุณ ฟรี", heroCta: "+ เพิ่มแปลงเพาะปลูก",
         toolsHeading: "เครื่องมือ", toolPlan: "วางแผนปลูก<br>หมุนเวียน", toolArea: "วัดพื้นที่<br>เพาะปลูก",
-        toolRoi: "ต้นทุน &<br>ROI", toolShop: "สินค้าเกษตร<br>& แปรรูป", toolKnowledge: "คลังความรู้", toolFeedback: "ความคิดเห็น",
+        toolRoi: "ต้นทุน &<br>ROI", toolWeather: "ตรวจอากาศ", toolMarket: "ราคา &<br>ส่งออก", toolShop: "สินค้าเกษตร<br>& แปรรูป",
         badgeNew: "ใหม่", featuredHeading: "แนะนำสำหรับเกษตรกร", viewAll: "ดูทั้งหมด >",
         promoTitle: "ตลาดเกษตร & สินค้าแปรรูป FarmerPlan", promoDesc: "กระดานฝากขายต้นทุน 0 บาท",
         homeTipTitle: 'เทคนิคนับวันเก็บผลผลิตจาก "วันปลูก"', homeTipDesc: "กะหล่ำปลี เพาะกล้า 21 วัน ย้ายลงแปลงแล้วนับไปอีก 65 วัน",
@@ -524,7 +590,7 @@
         heroTop: "Plan sowing, transplanting, harvest dates, and investment ROI accurately.",
         heroHeadline: "Plan farming for your plots for free", heroCta: "+ Add Plot Plan",
         toolsHeading: "Tools", toolPlan: "Succession<br>Planner", toolArea: "Measure<br>Area",
-        toolRoi: "Cost &<br>ROI", toolShop: "Agri Shop", toolKnowledge: "Knowledge", toolFeedback: "Feedback",
+        toolRoi: "Cost &<br>ROI", toolWeather: "Weather", toolMarket: "Price &<br>Export", toolShop: "Agri Shop",
         badgeNew: "NEW", featuredHeading: "Recommended", viewAll: "View all >",
         promoTitle: "FarmerPlan Shop", promoDesc: "Zero-cost direct listing board",
         homeTipTitle: 'Count from "Transplant Date"', homeTipDesc: "Cabbage: ~21d nursery, ~65d after transplanting.",
@@ -576,6 +642,11 @@
       { id: "chili", name: { th: "พริกขี้หนู", en: "Bird's Eye Chili" }, type: "continuous", nurseryDays: 25, fieldDays: 60, window: 120, yieldKg: 0.80, spacingCm: 50 },
       { id: "corn", name: { th: "ข้าวโพด", en: "Corn" }, type: "single", nurseryDays: 0, fieldDays: 75, window: 14, yieldKg: 0.35, spacingCm: 35 }
     ];
+    const MARKET_DATA = {
+      cabbage: { avgPrice: 14, domesticPct: 86, exportPct: 14, trend: [11, 12, 15, 16, 14, 13] },
+      chili:   { avgPrice: 45, domesticPct: 92, exportPct: 8,  trend: [38, 42, 48, 52, 46, 44] },
+      corn:    { avgPrice: 10, domesticPct: 74, exportPct: 26, trend: [9, 9.5, 10, 10.5, 11, 10] }
+    };
     const PRODUCTS = [
       { catKey: "seeds", cat: { th: "เมล็ดพันธุ์", en: "Seeds" }, name: { th: "เมล็ดกะหล่ำปลี", en: "Cabbage Seeds" }, seller: { th: "สวนดอยเขียว", en: "Doi Khiao" }, province: { th: "แพร่", en: "Phrae" }, price: { th: "45 บาท", en: "45 THB" }, contactUrl: "https://www.facebook.com/", icon: "🥬" },
       { catKey: "supplies", cat: { th: "ปัจจัยการผลิต", en: "Supplies" }, name: { th: "ถาดเพาะ 104 หลุม", en: "104-Cell Tray" }, seller: { th: "กล้าดี", en: "Kla Dee" }, province: { th: "เชียงใหม่", en: "Chiang Mai" }, price: { th: "35 บาท", en: "35 THB" }, contactUrl: "https://www.facebook.com/", icon: "🪴" }
@@ -619,9 +690,9 @@
       ["langEnBtn","mLangEnBtn","fLangEnBtn"].forEach(id => { const el=document.getElementById(id); if(el) el.classList.toggle("active", currentLang==="en"); });
       const textMap = {
         headerWelcome:"welcome", liveVisitorLabel:"visitorLabel", heroTopText:"heroTop", heroHeadline:"heroHeadline", heroCtaBtn:"heroCta",
-        toolsHeading:"toolsHeading", badgeNew:"badgeNew", featuredHeading:"featuredHeading", viewAllBtn:"viewAll", promoTitle:"promoTitle",
-        promoDesc:"promoDesc", homeTipTitle:"homeTipTitle", homeTipDesc:"homeTipDesc", secCalcTitle:"secCalcTitle", lblCrop:"lblCrop",
-        lblAnnualDemand:"lblAnnualDemand", lblInterval:"lblInterval", lblCustomInterval:"lblCustomInterval", lblBuffer:"lblBuffer",
+        toolsHeading:"toolsHeading", badgeNew1:"badgeNew", badgeNew2:"badgeNew", featuredHeading:"featuredHeading", viewAllBtn:"viewAll",
+        promoTitle:"promoTitle", promoDesc:"promoDesc", homeTipTitle:"homeTipTitle", homeTipDesc:"homeTipDesc", secCalcTitle:"secCalcTitle",
+        lblCrop:"lblCrop", lblAnnualDemand:"lblAnnualDemand", lblInterval:"lblInterval", lblCustomInterval:"lblCustomInterval", lblBuffer:"lblBuffer",
         lblStartDate:"lblStartDate", lblExpectedYield:"lblExpectedYield", expectedYieldHint:"expectedYieldHint", btnCalc:"btnCalc",
         btnSavePlot:"btnSavePlot", secResultTitle:"secResultTitle", areaBtnLabel:"areaBtnLabel", lblPlantsPerBatch:"lblPlantsPerBatch",
         lblYieldPerHarvest:"lblYieldPerHarvest", lblMaxPlants:"lblMaxPlants", lblExpectedYieldStat:"lblExpectedYieldStat",
@@ -641,7 +712,7 @@
         btnSubmitFeedback:"btnSubmitFeedback", fbListHeading:"fbListHeading", sortRecentBtn:"sortRecent", sortPopularBtn:"sortPopular"
       };
       Object.entries(textMap).forEach(([id,k]) => { const el=document.getElementById(id); if(el) el.textContent=t(k); });
-      ["toolPlan","toolArea","toolRoi","toolShop","toolKnowledge","toolFeedback"].forEach(id => { const el=document.getElementById(id); if(el) el.innerHTML=t(id); });
+      ["toolPlan","toolArea","toolRoi","toolWeather","toolMarket","toolShop"].forEach(id => { const el=document.getElementById(id); if(el) el.innerHTML=t(id); });
       const catLabels = { all:"catAll", seeds:"catSeeds", supplies:"catSupplies", processed:"catProcessed" };
       document.querySelectorAll("#shopFilterRow .chip-btn").forEach(btn => { const c=btn.getAttribute("data-cat"); btn.textContent=t(catLabels[c]); btn.classList.toggle("active", c===shopCategory); });
       document.querySelectorAll("#harvestInterval option, #fbCategory option").forEach(opt => { const k=opt.getAttribute("data-i18n"); if(k) opt.textContent=t(k); });
@@ -735,19 +806,23 @@
     function logoutUser(){localStorage.removeItem("fp_user");updateAuthUI();showToast(t("logoutSuccess"));}
     function updateAuthUI(){const raw=localStorage.getItem("fp_user");const u=raw?JSON.parse(raw):null;document.getElementById("authLoggedOutBox").style.display=u?"none":"block";document.getElementById("authLoggedInBox").style.display=u?"block":"none";document.getElementById("userGreetingName").textContent=u?u.name:t("guest");if(u){document.getElementById("profileName").textContent=u.name;document.getElementById("profileEmail").textContent=u.email;}}
 
-    // Soil + ROI Logic
+    // Soil + ROI + Weather + Market Logic
     function fpGetSoilLang() { return currentLang === "en" ? "en" : "th"; }
     function fpOpenSoilView(mode) {
-      ["fp-view-ph","fp-view-npk","fp-view-roi"].forEach(id => document.getElementById(id).classList.remove("is-open"));
-      const map = { ph:"fp-view-ph", npk:"fp-view-npk", roi:"fp-view-roi" };
+      ["fp-view-ph","fp-view-npk","fp-view-roi","fp-view-weather","fp-view-market"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("is-open");
+      });
+      const map = { ph:"fp-view-ph", npk:"fp-view-npk", roi:"fp-view-roi", weather:"fp-view-weather", market:"fp-view-market" };
       const target = document.getElementById(map[mode] || "fp-view-ph");
       if (target) { target.classList.add("is-open"); document.body.style.overflow = "hidden"; }
       fpApplySoilLang(fpGetSoilLang());
       fpRenderBaseNote();
       if (mode === "roi") fpCalcROI();
+      if (mode === "market") fpRenderMarketChart();
     }
     function fpCloseSoilView(mode) {
-      const map = { ph:"fp-view-ph", npk:"fp-view-npk", roi:"fp-view-roi" };
+      const map = { ph:"fp-view-ph", npk:"fp-view-npk", roi:"fp-view-roi", weather:"fp-view-weather", market:"fp-view-market" };
       const target = document.getElementById(map[mode]);
       if (target) target.classList.remove("is-open");
       if (!document.querySelector(".fp-modal-overlay.is-open")) document.body.style.overflow = "";
@@ -764,16 +839,22 @@
       setTxt("fp-title-ph", isEn ? "Soil pH Check" : "ตรวจค่า pH ดิน");
       setTxt("fp-title-npk", isEn ? "N-P-K Fertilizer Calculator" : "คำนวณปุ๋ย N-P-K");
       setTxt("fp-title-roi", isEn ? "💰 Cost • Profit/Loss • ROI" : "💰 ต้นทุน • กำไร-ขาดทุน • สรุปน่าลงทุน");
+      setTxt("fp-title-weather", isEn ? "⛅ Weather & External Apps" : "⛅ ตรวจอากาศ & แอปภายนอก");
+      setTxt("fp-title-market", isEn ? "📊 Price & Demand (Domestic + Export)" : "📊 ราคา & ความต้องการ (ไทย + ส่งออก)");
       setTxt("fp-close-ph", isEn ? "× Close" : "× ปิด");
       setTxt("fp-close-npk", isEn ? "× Close" : "× ปิด");
       setTxt("fp-close-roi", isEn ? "× Close" : "× ปิด");
+      setTxt("fp-close-weather", isEn ? "× Close" : "× ปิด");
+      setTxt("fp-close-market", isEn ? "× Close" : "× ปิด");
       setTxt("fp-btn-calc-ph", isEn ? "Analyze Soil pH" : "วิเคราะห์ค่า pH");
       setTxt("fp-btn-calc-npk", isEn ? "Calculate Fertilizer (kg/rai)" : "คำนวณปุ๋ย ก.ก./ไร่");
       setTxt("fp-btn-sync-plan", isEn ? "↻ Sync Rai & Yield from Plan" : "↻ ดึงไร่ & ผลผลิตจากแผนล่าสุด");
       setTxt("fp-btn-calc-roi", isEn ? "Calculate & Verdict" : "คำนวณ & สรุปความน่าลงทุน");
+      setTxt("fp-btn-apply-price", isEn ? "Use Avg Price in ROI Calculator" : "ใช้ราคาเฉลี่ยนี้ไปคำนวณใน ROI");
       if (document.getElementById("fp-ph-result").innerHTML.trim()) fpCalcPH();
       if (document.getElementById("fp-npk-result").innerHTML.trim()) fpCalcNPK();
       if (document.getElementById("fp-roi-result").innerHTML.trim()) fpCalcROI();
+      if (document.getElementById("fp-market-content").innerHTML.trim()) fpRenderMarketChart();
     }
     function fpRenderBaseNote() {
       const isEn = fpGetSoilLang() === "en";
@@ -821,8 +902,7 @@
       const cost = (parseFloat(document.getElementById("fp-roi-seed").value)||0) + (parseFloat(document.getElementById("fp-roi-fert").value)||0) + (parseFloat(document.getElementById("fp-roi-chem").value)||0) + (parseFloat(document.getElementById("fp-roi-labor").value)||0);
       const risk = Math.min(80, Math.max(0, parseFloat(document.getElementById("fp-roi-risk").value) || 0));
 
-      const grossRev = yld * price;
-      const adjRev = grossRev * (1 - risk / 100);
+      const adjRev = (yld * price) * (1 - risk / 100);
       const netProfit = adjRev - cost;
       const roiPct = cost > 0 ? (netProfit / cost) * 100 : 0;
       const breakEvenKg = price > 0 ? cost / price : 0;
@@ -839,6 +919,45 @@
           <div>${isEn?"Est. Profit/Loss":"กำไร/ขาดทุนสุทธิ"}: <strong>${Math.round(netProfit).toLocaleString()}</strong> ${isEn?"THB":"บาท"} (ROI <strong>${roiPct.toFixed(1)}%</strong>)</div>
           <div style="font-size:0.84rem;margin-top:4px;">${isEn?"Break-even yield":"จุดคุ้มทุน"}: <strong>${breakEvenKg.toFixed(1)}</strong> ${isEn?"kg":"กก."}</div>
         </div>`;
+    }
+    function fpRenderMarketChart() {
+      const isEn = fpGetSoilLang() === "en";
+      const key = document.getElementById("fp-market-crop").value || "cabbage";
+      const d = MARKET_DATA[key] || MARKET_DATA.cabbage;
+      const maxVal = Math.max(...d.trend, 1);
+      const bars = d.trend.map((v, i) => {
+        const h = Math.max(12, Math.round((v / maxVal) * 76));
+        return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+          <span style="font-size:0.7rem;font-weight:700;color:#14532d;">${v}</span>
+          <div style="width:100%;height:${h}px;background:#166534;border-radius:6px 6px 0 0;"></div>
+          <span style="font-size:0.68rem;color:#64748b;">M${i+1}</span>
+        </div>`;
+      }).join("");
+      document.getElementById("fp-market-content").innerHTML = `
+        <div class="fp-chart-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${isEn?"6-Month Price Trend (THB/kg)":"แนวโน้มราคา 6 งวด (บาท/กก.)"}</strong>
+            <span class="badge-chip">${isEn?"Avg":"เฉลี่ย"} ${d.avgPrice} ${isEn?"THB":"บาท"}</span>
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:8px;height:105px;padding-top:14px;">${bars}</div>
+          <div class="fp-bar-row">
+            <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:4px;">
+              <span>${isEn?"Domestic":"ใช้ในประเทศ"} ${d.domesticPct}%</span>
+              <span>${isEn?"Export":"ส่งออก"} ${d.exportPct}%</span>
+            </div>
+            <div class="fp-bar-track">
+              <div class="fp-bar-dom" style="width:${d.domesticPct}%;"></div>
+              <div class="fp-bar-exp" style="width:${d.exportPct}%;"></div>
+            </div>
+          </div>
+        </div>`;
+    }
+    function fpApplyMarketPriceToROI() {
+      const key = document.getElementById("fp-market-crop").value || "cabbage";
+      const d = MARKET_DATA[key] || MARKET_DATA.cabbage;
+      document.getElementById("fp-roi-price").value = d.avgPrice;
+      fpOpenSoilView("roi");
+      showToast(currentLang === "en" ? `Applied ${d.avgPrice} THB/kg` : `นำราคา ${d.avgPrice} บาท/กก. ไปใช้แล้ว`);
     }
 
     // Init
